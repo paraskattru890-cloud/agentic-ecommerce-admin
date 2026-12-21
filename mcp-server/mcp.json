@@ -1,0 +1,1 @@
+{"mcpServers":{"stride-inventory":{"args":["mcp-server/index.js"],"command":"node","env":{"AGENT_API_KEY":"demo-agent-manager-key","API_BASE":"http://localhost:4173"}}}}

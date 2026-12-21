@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRIDE — Agentic E-Commerce Admin</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%23111'/><text x='50' y='68' font-size='58' font-weight='900' font-style='italic' text-anchor='middle' fill='%23c8f31d'>S</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="loginView" class="login-wrap">
+  <div class="login-hero">
+    <div class="brand-mark">STRIDE<span>.</span></div>
+    <h1>Agentic E-Commerce<br>Admin &amp; Inventory</h1>
+    <p>Prompt-ready CRUD, prompt dashboards, agent JSON serving and an MCP server — one admin system for humans and AI agents.</p>
+    <ul class="hero-points">
+      <li>Excel / CSV import &amp; export</li>
+      <li>Role-based access for humans + agents</li>
+      <li>MCP tools for external AI agents</li>
+    </ul>
+  </div>
+  <div class="login-card">
+    <h2>Admin sign in</h2>
+    <p class="muted">Use a demo role below, or type credentials.</p>
+    <label>Email<input id="loginEmail" type="email" value="admin@stride.demo" autocomplete="username"></label>
+    <label>Password<input id="loginPassword" type="password" value="admin123" autocomplete="current-password"></label>
+    <button id="loginBtn" class="btn primary big">Sign in</button>
+    <p id="loginError" class="error"></p>
+    <div class="role-chips">
+      <button data-role="admin">Admin</button>
+      <button data-role="manager">Inventory Manager</button>
+      <button data-role="analyst">Analyst</button>
+    </div>
+    <p class="muted small">Demo: admin@stride.demo / admin123 · manager@stride.demo / manager123 · analyst@stride.demo / analyst123</p>
+  </div>
+</section>
+
+<!-- ============ APP SHELL ============ -->
+<section id="appView" class="app hidden">
+  <aside class="sidebar">
+    <div class="brand-mark light">STRIDE<span>.</span></div>
+    <p class="side-sub">AGENTIC ADMIN</p>
+    <nav id="mainNav">
+      <button data-view="dashboard" class="active">Dashboard</button>
+      <button data-view="products">Products &amp; Inventory</button>
+      <button data-view="sales">Sales</button>
+      <button data-view="prompt">Prompt Console</button>
+      <button data-view="excel">Excel Import / Export</button>
+      <button data-view="agent">Agent JSON &amp; Auth</button>
+      <button data-view="mcp">MCP Server</button>
+      <button data-view="rbac">Users &amp; RBAC</button>
+      <button data-view="audit">Audit Log</button>
+      <button data-view="setup">Setup Workflow</button>
+    </nav>
+    <div class="side-user">
+      <div id="sideUserName">—</div>
+      <div id="sideUserRole" class="muted small">—</div>
+      <button id="logoutBtn" class="btn ghost small-btn">Sign out</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h2 id="viewTitle">Dashboard</h2>
+        <p id="viewSub" class="muted">Live inventory &amp; sales overview</p>
+      </div>
+      <div class="top-actions">
+        <input id="globalSearch" type="search" placeholder="Search SKU or product…">
+        <button id="quickPromptBtn" class="btn primary">✦ Prompt</button>
+      </div>
+    </header>
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Dashboard -->
+    <div id="view-dashboard" class="view">
+      <div class="kpi-grid" id="kpiGrid"></div>
+      <div class="grid-2">
+        <div class="card"><h3>Revenue trend (14 days)</h3><div id="trendChart" class="bars"></div></div>
+        <div class="card"><h3>Sales by category</h3><div id="categoryChart"></div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card"><h3>Top products</h3><div id="topProducts"></div></div>
+        <div class="card"><h3>⚠ Low-stock alerts</h3><div id="lowStockList"></div></div>
+      </div>
+    </div>
+
+    <!-- Products -->
+    <div id="view-products" class="view hidden">
+      <div class="card">
+        <div class="card-head">
+          <h3>Product catalogue</h3>
+          <div>
+            <select id="categoryFilter"><option value="">All categories</option><option>Footwear</option><option>Apparel</option><option>Accessories</option></select>
+            <button id="addProductBtn" class="btn primary">+ Add product</button>
+          </div>
+        </div>
+        <div class="table-wrap"><table id="productsTable"></table></div>
+      </div>
+      <div id="productFormCard" class="card hidden">
+        <h3 id="productFormTitle">Add product</h3>
+        <form id="productForm" class="form-grid">
+          <label>Name<input name="name" required placeholder="Trail Runner X"></label>
+          <label>SKU<input name="sku" placeholder="auto if blank"></label>
+          <label>Category<select name="category"><option>Footwear</option><option>Apparel</option><option>Accessories</option></select></label>
+          <label>Price (₹)<input name="price" type="number" min="0" required></label>
+          <label>Stock<input name="stock" type="number" min="0" value="0"></label>
+          <label>Size<input name="size" placeholder="UK 9"></label>
+          <label>Colour<input name="colour" placeholder="Black"></label>
+          <div class="form-actions"><button type="submit" class="btn primary">Save product</button><button type="button" id="cancelProductBtn" class="btn ghost">Cancel</button></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Sales -->
+    <div id="view-sales" class="view hidden">
+      <div class="card"><h3>Recent orders</h3><div class="table-wrap"><table id="salesTable"></table></div></div>
+    </div>
+
+    <!-- Prompt console -->
+    <div id="view-prompt" class="view hidden">
+      <div class="card prompt-card">
+        <h3>✦ Prompt Console</h3>
+        <p class="muted">Run CRUD, dashboards, uploads and downloads by typing a prompt. Your role permissions still apply.</p>
+        <div class="prompt-row">
+          <input id="promptInput" placeholder='Add product "Trail Runner X" price 4999 stock 40 category Footwear'>
+          <button id="runPromptBtn" class="btn primary">Run prompt</button>
+        </div>
+        <div class="prompt-examples" id="promptExamples"></div>
+        <div id="promptResult"></div>
+      </div>
+    </div>
+
+    <!-- Excel -->
+    <div id="view-excel" class="view hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3>⬆ Import inventory</h3>
+          <p class="muted">Upload an <b>.xlsx</b> or <b>.csv</b> file with columns: sku, name, category, price, stock. Existing SKUs are updated, new SKUs are created.</p>
+          <input id="importFile" type="file" accept=".xlsx,.csv">
+          <button id="importBtn" class="btn primary">Import file</button>
+          <p id="importResult" class="muted"></p>
+        </div>
+        <div class="card">
+          <h3>⬇ Export data</h3>
+          <p class="muted">Download live inventory or sales data.</p>
+          <div class="btn-stack">
+            <button class="btn" data-export="inventory.xlsx">Inventory (.xlsx)</button>
+            <button class="btn" data-export="inventory.csv">Inventory (.csv)</button>
+            <button class="btn" data-export="sales.xlsx">Sales (.xlsx)</button>
+            <button class="btn" data-export="sales.csv">Sales (.csv)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Agent JSON -->
+    <div id="view-agent" class="view hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3>🤖 Agent login</h3>
+          <p class="muted">AI agents authenticate with an agent ID + API key and receive a scoped token. Read-only agents cannot write.</p>
+          <label>Agent ID<input id="agentId" value="agent-reader"></label>
+          <label>API key<input id="agentKey" value="demo-agent-reader-key"></label>
+          <button id="agentLoginBtn" class="btn primary">Agent sign in</button>
+          <button id="agentManagerBtn" class="btn ghost">Use manager agent</button>
+          <pre id="agentLoginResult" class="code"></pre>
+        </div>
+        <div class="card">
+          <h3>Agent JSON endpoints</h3>
+          <div class="endpoint-list" id="endpointList"></div>
+        </div>
+      </div>
+      <div class="card"><h3>Live JSON response</h3><pre id="agentJson" class="code tall">Pick an endpoint above…</pre></div>
+    </div>
+
+    <!-- MCP -->
+    <div id="view-mcp" class="view hidden">
+      <div class="card">
+        <h3>🔌 MCP Server</h3>
+        <p class="muted">Endpoint <code>POST /mcp</code> (JSON-RPC 2.0) with <code>Authorization: Bearer &lt;agent-token&gt;</code> or <code>X-Api-Key</code>. A stdio server for desktop clients lives in <code>mcp-server/</code>.</p>
+        <div id="mcpTools" class="tool-grid"></div>
+      </div>
+      <div class="card">
+        <h3>Test a tool call</h3>
+        <div class="prompt-row">
+          <select id="mcpToolSelect"></select>
+          <input id="mcpArgs" value="{}">
+          <button id="mcpCallBtn" class="btn primary">Call tool</button>
+        </div>
+        <pre id="mcpResult" class="code tall">Result will appear here…</pre>
+      </div>
+    </div>
+
+    <!-- RBAC -->
+    <div id="view-rbac" class="view hidden">
+      <div class="card"><h3>Human users</h3><div id="usersList"></div></div>
+      <div class="card"><h3>AI agents</h3><div id="agentsList"></div></div>
+      <div class="card"><h3>Permission matrix</h3><div class="table-wrap"><table id="permTable"></table></div></div>
+    </div>
+
+    <!-- Audit -->
+    <div id="view-audit" class="view hidden">
+      <div class="card"><h3>Audit log</h3><div class="table-wrap"><table id="auditTable"></table></div></div>
+    </div>
+
+    <!-- Setup -->
+    <div id="view-setup" class="view hidden">
+      <div class="card">
+        <h3>Reusable setup workflow</h3>
+        <p class="muted">Give an AI agent a brand URL + a database upload, and this workflow produces (1) the base admin site and (2) its agentic JSON version. Full text: <code>docs/setup-prompt.md</code>.</p>
+        <ol class="steps">
+          <li><b>Ingest brand</b> — fetch the brand URL, extract catalogue (name, price, category, sizes).</li>
+          <li><b>Seed database</b> — import the uploaded Excel/CSV, map columns to the product schema.</li>
+          <li><b>Base admin</b> — deploy this admin panel + API with human RBAC.</li>
+          <li><b>Agentic version</b> — enable <code>/agent/v1/*</code> JSON endpoints + agent login.</li>
+          <li><b>MCP</b> — start the MCP server, issue agent API keys, verify tool calls.</li>
+          <li><b>Verify</b> — run prompt CRUD, a prompt dashboard, and an MCP <code>get_dashboard</code> call.</li>
+        </ol>
+        <pre class="code tall" id="setupPromptText"></pre>
+        <button id="copySetupBtn" class="btn primary">Copy setup prompt</button>
+      </div>
+    </div>
+  </main>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

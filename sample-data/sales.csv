@@ -1,0 +1,6 @@
+id,date,sku,product,category,qty,amount,channel
+ORD-2001,2026-12-18,STR-001,AirFlex Runner Pro,Footwear,2,17990,Website
+ORD-2002,2026-12-18,STR-006,DryFit Performance Tee,Apparel,3,4485,Marketplace
+ORD-2003,2026-12-19,STR-011,Pro Gym Duffel 30L,Accessories,1,2795,Retail Store
+ORD-2004,2026-12-19,STR-002,Court Classic White Sneaker,Footwear,1,6495,Website
+ORD-2005,2026-12-20,STR-009,Hooded Sweatshirt,Apparel,2,6990,WhatsApp

@@ -1,0 +1,11 @@
+# Alternative deploy target (Render free web service).
+services:
+  - type: web
+    name: agentic-ecommerce-admin
+    runtime: node
+    plan: free
+    buildCommand: echo "zero dependencies - nothing to build"
+    startCommand: node backend/server.js
+    envVars:
+      - key: AUTH_SECRET
+        generateValue: true
